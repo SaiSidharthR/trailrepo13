@@ -20,6 +20,12 @@ app.use(
 );
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
+app.get("/", (req, res) =>
+  res.status(200).json({
+    success: true,
+    message: "PulseWorks API is running",
+  }),
+);
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", auth);
 app.use("/api/users", users);
