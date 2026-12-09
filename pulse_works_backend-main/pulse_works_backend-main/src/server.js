@@ -25,18 +25,23 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ message: "Server error" });
 });
-const port = process.env.PORT || 5001;
-try {
-  const { error } = await supabase
-    .from("app_users")
-    .select("id", { head: true })
-    .limit(1);
-  if (error) throw error;
 
-  app.listen(port, () => {
-    console.log(`PulseWorks API running on http://localhost:${port}`);
-  });
-} catch (e) {
-  console.error("Supabase connection failed:", e.message);
-  process.exit(1);
+export default app;
+
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 5001;
+  try {
+    const { error } = await supabase
+      .from("app_users")
+      .select("id", { head: true })
+      .limit(1);
+    if (error) throw error;
+
+    app.listen(port, () => {
+      console.log(`PulseWorks API running on http://localhost:${port}`);
+    });
+  } catch (e) {
+    console.error("Supabase connection failed:", e.message);
+    process.exit(1);
+  }
 }

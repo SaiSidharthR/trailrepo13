@@ -2,6 +2,12 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { findUserByEmail } from "../models/User.js";
 
+const authCookieOptions = {
+  httpOnly: true,
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  secure: process.env.NODE_ENV === "production",
+};
+
 export const login = async (req, res) => {
   try {
     const email = String(req.body.email || "")
@@ -22,16 +28,10 @@ export const login = async (req, res) => {
       expiresIn: "1d",
     });
 
-    // Keep cookie authentication available for browser requests.
     res.cookie("pulseworks_token", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      ...authCookieOptions,
       maxAge: 86400000,
     });
-
-    // Header-based token delivery is disabled; authentication uses the cookie.
-    // res.setHeader("Authorization", `Bearer ${token}`);
 
     return res.status(200).json({
       user: {
@@ -58,7 +58,7 @@ export const getCurrentUser = async (req, res) => {
 
 export const logout = async (req, res) => {
   try {
-    res.clearCookie("pulseworks_token");
+    res.clearCookie("pulseworks_token", authCookieOptions);
     return res.status(200).json({ message: "Logged out" });
   } catch (err) {
     console.error("Logout failed:", err);
