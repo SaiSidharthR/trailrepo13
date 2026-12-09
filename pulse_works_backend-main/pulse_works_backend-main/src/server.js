@@ -8,10 +8,13 @@ import auth from "./routes/auth.js";
 import users from "./routes/users.js";
 import tasks from "./routes/tasks.js";
 
+const frontendOrigin = new URL(
+  process.env.FRONTEND_URL || "http://localhost:5173",
+).origin;
 const app = express();
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: frontendOrigin,
     credentials: true,
   }),
 );
