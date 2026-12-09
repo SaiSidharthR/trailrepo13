@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: ./pulse_works_backend-main/pulse_works_backend-main
+    restart: unless-stopped
+    env_file:
+      - ./pulse_works_backend-main/pulse_works_backend-main/.env
+    environment:
+      PORT: "5001"
+    ports:
+      - "5001:5001"
+
+  frontend:
+    build:
+      context: ./pulse_works_frontend-main/pulse_works_frontend-main
+      args:
+        VITE_API_URL: http://localhost:5001/api
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
