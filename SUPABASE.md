@@ -1,10 +1,31 @@
-# Supabase setup
+# Supabase and Vercel setup
 
-1. Create a Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in its SQL Editor.
-2. Copy the project URL and **service role** key from the project API settings into the root `.env` file. Start from [`.env.example`](./.env.example). Keep the service role key private; it is only used by the backend.
-3. Set a strong `JWT_SECRET` in the same file.
-4. Build and start the app with `docker compose -f docker.compose.yml up --build`.
+## Supabase
 
-For local backend development, copy [`pulse_works_backend-main/pulse_works_backend-main/.env.example`](./pulse_works_backend-main/pulse_works_backend-main/.env.example) to that backend directory's `.env`, then run `npm install`, `npm run seed:admin`, and `npm run dev` from the backend directory.
+The database schema is in [`supabase/schema.sql`](./supabase/schema.sql). Run it in the Supabase SQL Editor if the tables are not already set up.
 
-The Supabase schema starts empty. Existing MongoDB users and tasks are not copied automatically; export and migrate that data separately before switching production traffic.
+## Vercel projects
+
+Deploy the frontend and backend as separate Vercel projects connected to this GitHub repository:
+
+- **Frontend project Root Directory:** `pulse_works_frontend-main/pulse_works_frontend-main`
+- **Backend project Root Directory:** `pulse_works_backend-main/pulse_works_backend-main`
+
+Set these environment variables in the **frontend Vercel project**:
+
+- `VITE_API_URL=https://trailrepo13-x6ed.vercel.app/api`
+
+Set these environment variables in the **backend Vercel project**:
+
+- `SUPABASE_URL` — your Supabase project URL.
+- `SUPABASE_SERVICE_ROLE_KEY` — the backend-only service role key. Never add this to the frontend project.
+- `JWT_SECRET` — a long, random secret for signing login tokens.
+- `FRONTEND_URL` — the frontend origin, for example `https://trailrepo13.vercel.app` (no path such as `/login`).
+
+Add variables to the Production, Preview, and Development environments as needed, then redeploy each project after changing variables. Pushes to the connected Git branch will trigger Vercel deployments; no VPS or SSH secrets are required.
+
+## Local development
+
+For local development only, run `docker compose -f docker.compose.yml up --build` after configuring the backend environment file. The Compose setup maps the frontend to `http://localhost:5173` and the API to `http://localhost:5001`.
+
+Alternatively, copy [`pulse_works_backend-main/pulse_works_backend-main/.env.example`](./pulse_works_backend-main/pulse_works_backend-main/.env.example) to the backend directory's `.env`, then run `npm install`, `npm run seed:admin`, and `npm run dev` from that directory.
